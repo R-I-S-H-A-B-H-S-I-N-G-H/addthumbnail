@@ -3,109 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Processor UI</title>
+    <title>VideoStudio | Studio Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .glass-panel { background: white; border: 1px solid #e2e8f0; border-radius: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .btn-primary { background: #6366f1; color: white; transition: all 0.2s; }
+        .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3); }
+        .history-item { transition: all 0.2s; cursor: pointer; border-left: 3px solid transparent; }
+        .history-item:hover { background: #f1f5f9; border-left-color: #6366f1; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
 </head>
-<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+<body>
 
-    <div class="max-w-6xl mx-auto p-4 py-10">
-        <header class="mb-10 border-b border-gray-800 pb-6">
-            <h1 class="text-3xl font-bold text-white tracking-tight">Watermark <span class="text-indigo-500">Service</span></h1>
-            <p class="text-gray-400 mt-2">Submit processing jobs to <code class="bg-gray-800 px-2 py-1 rounded text-pink-400 text-sm">localhost:3000/process</code></p>
-        </header>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <div class="lg:col-span-5 space-y-6">
-                <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700">
-                    <h2 class="text-lg font-semibold mb-6 flex items-center gap-2">
-                        <i class="fa-solid fa-gear text-indigo-500"></i> Request Parameters
-                    </h2>
-
-                    <div class="space-y-4">
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">Process Type</label>
-                            <input type="text" id="type" value="WATERMARK" readonly 
-                                   class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-sm text-gray-400 cursor-not-allowed">
-                        </div>
-
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">S3 Upload Path</label>
-                            <input type="text" id="s3UpPath" value="lokesg/raw5/green2.mp4" 
-                                   class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-sm focus:border-indigo-500 outline-none">
-                        </div>
-
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">S3 Full Path (Source URL)</label>
-                            <textarea id="s3Path" rows="3" 
-                                      class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-xs focus:border-indigo-500 outline-none">https://media-secure.dilogs.com/21af4b32-28be-4dba-997d-8bcaea7e7c82/media/html/gtuAR_vBk/raw?token=TY0XVFIOQHzBDIoXKAVLr0l3OvK39F_NOMc9xZD87x0&expires=1773818295&token_path=%2F21af4b32-28be-4dba-997d-8bcaea7e7c82%2F</textarea>
-                        </div>
-
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase block mb-1">Watermark Overlay URL (imgUrl)</label>
-                            <input type="text" id="imgUrl" value="https://assets.dilogs.com/watermark/gray.mp4"
-                                   class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-sm focus:border-indigo-500 outline-none">
-                        </div>
-
-                        <button id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 mt-4 shadow-lg shadow-indigo-900/20">
-                            <i class="fa-solid fa-play text-xs"></i> Start Processing
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-black/40 rounded-xl p-4 border border-gray-800">
-                    <p class="text-[10px] text-gray-500 font-mono uppercase mb-2">Live Payload Preview</p>
-                    <pre id="payloadPreview" class="text-[11px] text-indigo-300 font-mono overflow-x-auto"></pre>
-                </div>
+    <nav class="max-w-[1600px] mx-auto px-8 py-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                <i class="fa-solid fa-play text-sm"></i>
             </div>
-
-            <div class="lg:col-span-7 space-y-6">
-                <div id="loader" class="hidden bg-gray-800 rounded-2xl p-20 text-center animate-pulse border border-indigo-500/30">
-                    <i class="fa-solid fa-circle-notch fa-spin text-4xl text-indigo-500 mb-4"></i>
-                    <p class="text-xl font-medium">Processing Video...</p>
-                    <p class="text-gray-500 text-sm mt-2">Transcoding and applying watermark overlays</p>
-                </div>
-
-                <div id="resultView" class="hidden space-y-6">
-                    <div class="bg-black rounded-2xl overflow-hidden shadow-2xl border border-gray-800 aspect-video">
-                        <video id="outputVideo" controls class="w-full h-full"></video>
-                    </div>
-
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="metaContainer">
-                        </div>
-
-                    <div class="flex gap-4">
-                        <a id="dlLink" href="#" target="_blank" class="flex-1 bg-gray-100 hover:bg-white text-gray-900 font-bold py-3 rounded-xl text-center flex items-center justify-center gap-2 transition-colors">
-                            <i class="fa-solid fa-download"></i> Download File
-                        </a>
-                    </div>
-                </div>
-
-                <div id="emptyState" class="bg-gray-800/50 border-2 border-dashed border-gray-700 rounded-2xl p-20 text-center">
-                    <i class="fa-solid fa-clapperboard text-5xl text-gray-700 mb-4"></i>
-                    <p class="text-gray-500">Configure parameters and start processing to see results here.</p>
-                </div>
-            </div>
-
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Video<span class="text-indigo-600">Studio</span></h1>
         </div>
-    </div>
+        <div class="flex items-center gap-4">
+            <button onclick="clearHistory()" class="text-xs font-bold text-slate-400 hover:text-red-500 transition-colors uppercase tracking-widest">Clear Library</button>
+        </div>
+    </nav>
+
+    <main class="max-w-[1600px] mx-auto px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12">
+        
+        <div class="lg:col-span-3 space-y-6">
+            <div class="glass-panel p-6">
+                <h2 class="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-indigo-500"></i> WORKBENCH
+                </h2>
+                
+                <div class="space-y-5">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Video Name</label>
+                        <input type="text" id="s3UpPath" value="lokesg/raw5/green2.mp4" 
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">S3 Absolute URL</label>
+                        <textarea id="s3Path" rows="2" placeholder="https://..."
+                                  class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all resize-none font-mono"></textarea>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Overlay Graphic</label>
+                        <input type="text" id="imgUrl" value="https://assets.dilogs.com/watermark/gray.mp4"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all">
+                    </div>
+
+                    <button id="submitBtn" class="w-full btn-primary font-bold py-4 rounded-xl flex items-center justify-center gap-2 mt-4">
+                        <span>Generate Result</span>
+                        <i class="fa-solid fa-sparkles text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <details class="text-slate-400 px-2">
+                <summary class="text-[10px] font-bold cursor-pointer hover:text-slate-600 uppercase tracking-widest">JSON Payload</summary>
+                <pre id="payloadPreview" class="mt-2 p-3 bg-slate-100 rounded-lg text-[10px] overflow-x-auto"></pre>
+            </details>
+        </div>
+
+        <div class="lg:col-span-6 space-y-6">
+            <div id="loader" class="hidden h-[450px] glass-panel flex flex-col items-center justify-center text-center p-12 animate-pulse">
+                <div class="w-12 h-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+                <p class="font-bold text-slate-900">Processing...</p>
+                <p class="text-xs text-slate-400 mt-1">Applying watermark & encoding</p>
+            </div>
+
+            <div id="emptyState" class="h-[450px] bg-slate-100/50 border-2 border-dashed border-slate-200 rounded-[32px] flex flex-col items-center justify-center text-center p-12">
+                <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-sm mb-4">
+                    <i class="fa-solid fa-clapperboard text-2xl text-slate-300"></i>
+                </div>
+                <h3 class="font-bold text-slate-700">No active process</h3>
+                <p class="text-xs text-slate-400 mt-1 max-w-[200px]">Configure your workbench and hit generate to see the preview here.</p>
+            </div>
+
+            <div id="resultView" class="hidden space-y-6">
+                <div class="glass-panel p-2 overflow-hidden shadow-xl shadow-indigo-100/50">
+                    <video id="outputVideo" controls class="w-full aspect-video rounded-2xl bg-black"></video>
+                </div>
+
+                <div class="grid grid-cols-4 gap-3" id="metaContainer"></div>
+
+                <div class="flex gap-4">
+                    <a id="dlLink" href="#" target="_blank" class="flex-1 bg-slate-900 text-white font-bold py-4 rounded-xl text-center text-sm hover:bg-black transition-all">
+                        <i class="fa-solid fa-download mr-2"></i> Download Asset
+                    </a>
+                    <button id="copyBtn" class="flex-1 bg-white border border-slate-200 text-slate-700 font-bold py-4 rounded-xl text-sm hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-link mr-2"></i> <span id="copyText">Copy URL</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3">
+            <div class="glass-panel h-full min-h-[600px] flex flex-col">
+                <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i> RECENT JOBS
+                    </h2>
+                    <span id="historyCount" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-1 rounded-full">0</span>
+                </div>
+                
+                <div id="historyList" class="flex-1 overflow-y-auto p-2 space-y-1 max-h-[700px]">
+                    <div class="p-8 text-center mt-10">
+                        <p class="text-xs text-slate-400 italic">Your history is empty</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
 
     <script>
         const inputs = ['s3UpPath', 's3Path', 'imgUrl'];
         const payloadPreview = document.getElementById('payloadPreview');
+        const historyList = document.getElementById('historyList');
+        let currentDownloadUrl = "";
 
-        // Update Payload Preview in real-time
+        // --- CORE LOGIC ---
+
         function updatePreview() {
             const payload = {
                 type: "WATERMARK",
                 s3UpPath: document.getElementById('s3UpPath').value,
                 s3Path: document.getElementById('s3Path').value,
-                videoProps: {
-                    watermark: {
-                        imgUrl: document.getElementById('imgUrl').value
-                    }
-                }
+                videoProps: { watermark: { imgUrl: document.getElementById('imgUrl').value } }
             };
             payloadPreview.textContent = JSON.stringify(payload, null, 4);
             return payload;
@@ -114,19 +146,14 @@
         inputs.forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
         updatePreview();
 
-        // Handle Submit
         document.getElementById('submitBtn').addEventListener('click', async () => {
             const btn = document.getElementById('submitBtn');
-            const loader = document.getElementById('loader');
-            const resultView = document.getElementById('resultView');
-            const emptyState = document.getElementById('emptyState');
-
-            // UI Reset
             btn.disabled = true;
-            btn.classList.add('opacity-50');
-            emptyState.classList.add('hidden');
-            resultView.classList.add('hidden');
-            loader.classList.remove('hidden');
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...`;
+            
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('resultView').classList.add('hidden');
+            document.getElementById('loader').classList.remove('hidden');
 
             try {
                 const response = await fetch('https://d0w4q899-3000.inc1.devtunnels.ms/process', {
@@ -134,16 +161,18 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(updatePreview())
                 });
-
                 const data = await response.json();
+                
+                // Save to history on success
+                saveToHistory(data, document.getElementById('s3UpPath').value);
                 renderResponse(data);
             } catch (err) {
-                alert("Error connecting to server. Is localhost:3000 running?");
-                loader.classList.add('hidden');
-                emptyState.classList.remove('hidden');
+                alert("Connection lost. Please check your local server.");
+                document.getElementById('loader').classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
             } finally {
                 btn.disabled = false;
-                btn.classList.remove('opacity-50');
+                btn.innerHTML = `<span>Generate Result</span><i class="fa-solid fa-sparkles text-xs"></i>`;
             }
         });
 
@@ -151,29 +180,100 @@
             document.getElementById('loader').classList.add('hidden');
             document.getElementById('resultView').classList.remove('hidden');
 
-            // Video player
             const video = document.getElementById('outputVideo');
-            video.src = data.viewUrl;
-            document.getElementById('dlLink').href = data.downloadUrl;
+            currentDownloadUrl = data.downloadUrl || data.viewUrl;
+            video.src = currentDownloadUrl;
+            document.getElementById('dlLink').href = currentDownloadUrl;
 
-            // Metadata Grid
-            const meta = data.processedMetaData;
+            const meta = data.processedMetaData || {};
             const items = [
-                { k: 'Resolution', v: meta.resolution, i: 'fa-expand' },
-                { k: 'Duration', v: meta.duration, i: 'fa-clock' },
-                { k: 'Codec', v: meta.videoCodec, i: 'fa-code' },
-                { k: 'Size', v: (meta.fileSizeBytes / (1024*1024)).toFixed(2) + ' MB', i: 'fa-database' }
+                { k: 'Resolution', v: meta.resolution || 'Auto', i: 'fa-expand' },
+                { k: 'Duration', v: meta.duration || '0:00', i: 'fa-clock' },
+                { k: 'Size', v: meta.fileSizeBytes ? (meta.fileSizeBytes / (1024*1024)).toFixed(1) + 'MB' : '—', i: 'fa-database' },
+                { k: 'Format', v: 'H.264', i: 'fa-file-video' }
             ];
 
             document.getElementById('metaContainer').innerHTML = items.map(item => `
-                <div class="bg-gray-800 p-3 rounded-xl border border-gray-700">
-                    <p class="text-[10px] font-bold text-gray-500 uppercase flex items-center gap-1 mb-1">
-                        <i class="fa-solid ${item.i} text-indigo-500"></i> ${item.k}
-                    </p>
-                    <p class="text-sm font-semibold">${item.v}</p>
+                <div class="bg-white border border-slate-100 p-3 rounded-xl shadow-sm">
+                    <p class="text-[9px] font-bold text-slate-400 uppercase mb-1">${item.k}</p>
+                    <p class="text-xs font-bold text-slate-800">${item.v}</p>
+                </div>
+            `).join('');
+
+            video.load();
+        }
+
+        // --- HISTORY LOGIC ---
+
+        function saveToHistory(data, label) {
+            const history = JSON.parse(localStorage.getItem('video_history') || '[]');
+            const newItem = {
+                id: Date.now(),
+                label: label.split('/').pop() || 'Unnamed Job',
+                url: data.downloadUrl || data.viewUrl,
+                timestamp: new Date().toLocaleTimeString(),
+                meta: data.processedMetaData || {}
+            };
+            
+            history.unshift(newItem); // Add to top
+            localStorage.setItem('video_history', JSON.stringify(history.slice(0, 20))); // Keep last 20
+            loadHistoryUI();
+        }
+
+        function loadHistoryUI() {
+            const history = JSON.parse(localStorage.getItem('video_history') || '[]');
+            document.getElementById('historyCount').innerText = history.length;
+
+            if (history.length === 0) {
+                historyList.innerHTML = `<div class="p-8 text-center mt-10"><p class="text-xs text-slate-400 italic">No history yet</p></div>`;
+                return;
+            }
+
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item p-4 rounded-xl" onclick="playFromHistory('${item.url}')">
+                    <div class="flex justify-between items-start mb-1">
+                        <p class="text-xs font-bold text-slate-800 truncate pr-2">${item.label}</p>
+                        <span class="text-[9px] text-slate-400 font-medium">${item.timestamp}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded font-bold">READY</span>
+                        <p class="text-[10px] text-slate-400 truncate">${item.url.substring(0, 30)}...</p>
+                    </div>
                 </div>
             `).join('');
         }
+
+        function playFromHistory(url) {
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('loader').classList.add('hidden');
+            document.getElementById('resultView').classList.remove('hidden');
+            
+            const video = document.getElementById('outputVideo');
+            currentDownloadUrl = url;
+            video.src = url;
+            document.getElementById('dlLink').href = url;
+            video.load();
+            video.play();
+        }
+
+        function clearHistory() {
+            if(confirm('Clear all recent jobs?')) {
+                localStorage.removeItem('video_history');
+                loadHistoryUI();
+            }
+        }
+
+        // Initial Load
+        loadHistoryUI();
+
+        // Copy functionality
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            if (!currentDownloadUrl) return;
+            await navigator.clipboard.writeText(currentDownloadUrl);
+            const t = document.getElementById('copyText');
+            t.innerText = "Copied!";
+            setTimeout(() => t.innerText = "Copy URL", 2000);
+        });
     </script>
 </body>
 </html>
